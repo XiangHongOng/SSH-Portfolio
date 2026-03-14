@@ -49,6 +49,23 @@ SKILLS = {
     "Cloud": ["AWS", "Fly.io", "Hetzner", "Cloudflare"],
 }
 
+# ─── ASCII Art ───────────────────────────────────────────────────────────────
+# Replace the lines below with your own ASCII art.
+# Tips:
+#   • Keep width under ~40 chars so it sits neatly beside your bio.
+#   • Escape any backslashes: \ → \\
+#   • Tools: https://asciiart.club  or  ascii-image-converter yourphoto.jpg -b
+
+ASCII_SELF = """\
+       .
+      ":"
+    ___:____     |"\/"|
+  ,'        `.    \  /
+  |  O        \___/  |
+~^~^~^~^~^~^~^~^~^~^~^~^~
+
+"""
+
 
 # ─── Screens ─────────────────────────────────────────────────────────────────
 
@@ -57,11 +74,35 @@ class HomeScreen(Screen):
     HomeScreen {
         background: $background;
     }
+
+    /* ── Hero ── */
     #hero {
         width: 100%;
         height: auto;
         padding: 2 4;
         border-bottom: solid $primary-darken-2;
+    }
+    #hero-inner {
+        width: 100%;
+        height: auto;
+        align: left top;
+    }
+
+    /* ASCII column — fixed width, no stretching */
+    #hero-ascii {
+        width: auto;
+        height: auto;
+        color: $accent;
+        text-style: bold;
+        padding: 0 2 0 0;
+        /* keep it from growing to fill vertical space */
+        min-height: 1;
+    }
+
+    /* Text column sits beside the ASCII art */
+    #hero-text {
+        width: 1fr;
+        height: auto;
     }
     #hero-name {
         text-style: bold;
@@ -82,6 +123,8 @@ class HomeScreen(Screen):
         margin-top: 1;
         color: $success;
     }
+
+    /* ── Nav hint ── */
     #nav-hint {
         width: 100%;
         padding: 1 4;
@@ -89,6 +132,8 @@ class HomeScreen(Screen):
         text-align: center;
         border-bottom: solid $primary-darken-2;
     }
+
+    /* ── Quick stats ── */
     #quick-stats {
         width: 100%;
         padding: 1 4;
@@ -112,16 +157,27 @@ class HomeScreen(Screen):
     }
     """
 
+    BINDINGS = [
+        Binding("p", "app.push_screen('projects')", "Projects"),
+        Binding("s", "app.push_screen('skills')", "Skills"),
+        Binding("a", "app.push_screen('about')", "About"),
+        Binding("d", "app.action_toggle_dark", "Toggle dark"),
+        Binding("q", "app.quit", "Quit"),
+    ]
+
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
         with Container(id="hero"):
-            yield Label(f"  {PROFILE['name']}", id="hero-name")
-            yield Label(f"  {PROFILE['title']} · {PROFILE['location']}", id="hero-title")
-            yield Static(f"  {PROFILE['bio']}", id="hero-bio")
-            yield Static(
-                f"\n  ✉  {PROFILE['email']}    ⌥  {PROFILE['github']}",
-                id="hero-links",
-            )
+            with Horizontal(id="hero-inner"):
+                yield Static(ASCII_SELF, id="hero-ascii")
+                with Vertical(id="hero-text"):
+                    yield Label(f"{PROFILE['name']}", id="hero-name")
+                    yield Label(f"{PROFILE['title']} · {PROFILE['location']}", id="hero-title")
+                    yield Static(f"{PROFILE['bio']}", id="hero-bio")
+                    yield Static(
+                        f"\n  ✉  {PROFILE['email']}    ⌥  {PROFILE['github']}",
+                        id="hero-links",
+                    )
         yield Static(
             "  Press  [bold cyan]P[/]rojects   [bold cyan]S[/]kills   [bold cyan]A[/]bout   [bold cyan]Q[/]uit",
             id="nav-hint",
@@ -138,13 +194,6 @@ class HomeScreen(Screen):
                 yield Label("Open", classes="stat-value")
                 yield Label("To Work", classes="stat-label")
         yield Footer()
-
-    BINDINGS = [
-        Binding("p", "app.push_screen('projects')", "Projects"),
-        Binding("s", "app.push_screen('skills')", "Skills"),
-        Binding("a", "app.push_screen('about')", "About"),
-        Binding("q", "app.quit", "Quit"),
-    ]
 
 
 class ProjectsScreen(Screen):
@@ -180,6 +229,7 @@ class ProjectsScreen(Screen):
 
     BINDINGS = [
         Binding("escape,b", "app.pop_screen", "Back"),
+        Binding("d", "app.action_toggle_dark", "Toggle dark"),
         Binding("q", "app.quit", "Quit"),
     ]
 
@@ -224,6 +274,7 @@ class SkillsScreen(Screen):
 
     BINDINGS = [
         Binding("escape,b", "app.pop_screen", "Back"),
+        Binding("d", "app.action_toggle_dark", "Toggle dark"),
         Binding("q", "app.quit", "Quit"),
     ]
 
@@ -273,6 +324,7 @@ class AboutScreen(Screen):
 
     BINDINGS = [
         Binding("escape,b", "app.pop_screen", "Back"),
+        Binding("d", "app.action_toggle_dark", "Toggle dark"),
         Binding("q", "app.quit", "Quit"),
     ]
 
@@ -297,6 +349,11 @@ class PortfolioApp(App):
     """SSH Portfolio — Python + Textual"""
 
     TITLE = f"{PROFILE['name']} · Portfolio"
+
+    BINDINGS = [
+        Binding("d", "toggle_dark", "Toggle dark mode"),
+    ]
+
     CSS = """
     Screen {
         background: $background;
@@ -319,6 +376,11 @@ class PortfolioApp(App):
 
     def on_mount(self) -> None:
         self.push_screen("home")
+
+    def action_toggle_dark(self) -> None:
+        self.theme = (
+            "textual-dark" if self.theme == "textual-light" else "textual-light"
+        )
 
 
 def main():
