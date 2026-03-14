@@ -1,0 +1,330 @@
+from textual.app import App, ComposeResult
+from textual.widgets import Header, Footer, Static, Label
+from textual.containers import Container, Horizontal, Vertical, ScrollableContainer
+from textual.binding import Binding
+from textual import events
+from textual.screen import Screen
+
+
+# ─── Data ────────────────────────────────────────────────────────────────────
+
+PROFILE = {
+    "name": "Your Name",
+    "title": "Software Developer",
+    "location": "Sydney, Australia",
+    "email": "you@example.com",
+    "github": "github.com/yourhandle",
+    "bio": (
+        "I build things for the web and the terminal. "
+        "Passionate about open-source, clean code, and great developer experience. "
+        "Currently looking for new opportunities."
+    ),
+}
+
+PROJECTS = [
+    {
+        "name": "SSH Portfolio",
+        "desc": "This very portfolio — a TUI app served over SSH built with Python + Textual.",
+        "tech": ["Python", "Textual", "asyncssh"],
+        "url": "github.com/yourhandle/ssh-portfolio",
+    },
+    {
+        "name": "Project Alpha",
+        "desc": "A REST API service for real-time data processing with WebSocket support.",
+        "tech": ["FastAPI", "Redis", "Docker"],
+        "url": "github.com/yourhandle/project-alpha",
+    },
+    {
+        "name": "Project Beta",
+        "desc": "CLI tool to automate repetitive dev workflows with a plugin system.",
+        "tech": ["Python", "Click", "TOML"],
+        "url": "github.com/yourhandle/project-beta",
+    },
+]
+
+SKILLS = {
+    "Languages": ["Python", "TypeScript", "Go", "SQL"],
+    "Frameworks": ["FastAPI", "Textual", "React", "Next.js"],
+    "Tools": ["Docker", "Git", "Postgres", "Redis"],
+    "Cloud": ["AWS", "Fly.io", "Hetzner", "Cloudflare"],
+}
+
+
+# ─── Screens ─────────────────────────────────────────────────────────────────
+
+class HomeScreen(Screen):
+    CSS = """
+    HomeScreen {
+        background: $background;
+    }
+    #hero {
+        width: 100%;
+        height: auto;
+        padding: 2 4;
+        border-bottom: solid $primary-darken-2;
+    }
+    #hero-name {
+        text-style: bold;
+        color: $accent;
+        width: 100%;
+    }
+    #hero-title {
+        color: $text-muted;
+        width: 100%;
+        margin-bottom: 1;
+    }
+    #hero-bio {
+        width: 100%;
+        margin-top: 1;
+        color: $text;
+    }
+    #hero-links {
+        margin-top: 1;
+        color: $success;
+    }
+    #nav-hint {
+        width: 100%;
+        padding: 1 4;
+        color: $text-muted;
+        text-align: center;
+        border-bottom: solid $primary-darken-2;
+    }
+    #quick-stats {
+        width: 100%;
+        padding: 1 4;
+        height: auto;
+    }
+    .stat-box {
+        width: 1fr;
+        border: solid $primary-darken-1;
+        padding: 1 2;
+        margin: 0 1;
+        text-align: center;
+    }
+    .stat-label {
+        color: $text-muted;
+        text-align: center;
+    }
+    .stat-value {
+        color: $accent;
+        text-style: bold;
+        text-align: center;
+    }
+    """
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with Container(id="hero"):
+            yield Label(f"  {PROFILE['name']}", id="hero-name")
+            yield Label(f"  {PROFILE['title']} · {PROFILE['location']}", id="hero-title")
+            yield Static(f"  {PROFILE['bio']}", id="hero-bio")
+            yield Static(
+                f"\n  ✉  {PROFILE['email']}    ⌥  {PROFILE['github']}",
+                id="hero-links",
+            )
+        yield Static(
+            "  Press  [bold cyan]P[/]rojects   [bold cyan]S[/]kills   [bold cyan]A[/]bout   [bold cyan]Q[/]uit",
+            id="nav-hint",
+        )
+        with Horizontal(id="quick-stats"):
+            with Vertical(classes="stat-box"):
+                yield Label(str(len(PROJECTS)), classes="stat-value")
+                yield Label("Projects", classes="stat-label")
+            with Vertical(classes="stat-box"):
+                total_skills = sum(len(v) for v in SKILLS.values())
+                yield Label(str(total_skills), classes="stat-value")
+                yield Label("Skills", classes="stat-label")
+            with Vertical(classes="stat-box"):
+                yield Label("Open", classes="stat-value")
+                yield Label("To Work", classes="stat-label")
+        yield Footer()
+
+    BINDINGS = [
+        Binding("p", "app.push_screen('projects')", "Projects"),
+        Binding("s", "app.push_screen('skills')", "Skills"),
+        Binding("a", "app.push_screen('about')", "About"),
+        Binding("q", "app.quit", "Quit"),
+    ]
+
+
+class ProjectsScreen(Screen):
+    CSS = """
+    ProjectsScreen {
+        background: $background;
+    }
+    #projects-container {
+        padding: 1 4;
+        height: 1fr;
+    }
+    .project-card {
+        border: solid $primary-darken-1;
+        padding: 1 2;
+        margin-bottom: 1;
+        background: $surface;
+    }
+    .project-name {
+        text-style: bold;
+        color: $accent;
+    }
+    .project-desc {
+        color: $text;
+        margin: 0 0 1 0;
+    }
+    .project-tech {
+        color: $success;
+    }
+    .project-url {
+        color: $text-muted;
+    }
+    """
+
+    BINDINGS = [
+        Binding("escape,b", "app.pop_screen", "Back"),
+        Binding("q", "app.quit", "Quit"),
+    ]
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with ScrollableContainer(id="projects-container"):
+            yield Static(" [bold]Projects[/]\n", markup=True)
+            for p in PROJECTS:
+                with Vertical(classes="project-card"):
+                    yield Label(f"▸ {p['name']}", classes="project-name")
+                    yield Label(p["desc"], classes="project-desc")
+                    tech_str = "  ".join(f"[{t}]" for t in p["tech"])
+                    yield Static(f"  {tech_str}", classes="project-tech", markup=False)
+                    yield Static(f"  ⌥ {p['url']}", classes="project-url")
+        yield Footer()
+
+
+class SkillsScreen(Screen):
+    CSS = """
+    SkillsScreen {
+        background: $background;
+    }
+    #skills-container {
+        padding: 1 4;
+        height: 1fr;
+    }
+    .skill-group {
+        margin-bottom: 1;
+        border: solid $primary-darken-1;
+        padding: 1 2;
+        background: $surface;
+    }
+    .skill-category {
+        text-style: bold;
+        color: $accent;
+        margin-bottom: 1;
+    }
+    .skill-item {
+        color: $success;
+    }
+    """
+
+    BINDINGS = [
+        Binding("escape,b", "app.pop_screen", "Back"),
+        Binding("q", "app.quit", "Quit"),
+    ]
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with ScrollableContainer(id="skills-container"):
+            yield Static(" [bold]Skills[/]\n", markup=True)
+            for category, items in SKILLS.items():
+                with Vertical(classes="skill-group"):
+                    yield Label(f"▸ {category}", classes="skill-category")
+                    for item in items:
+                        yield Label(f"  ● {item}", classes="skill-item")
+        yield Footer()
+
+
+class AboutScreen(Screen):
+    CSS = """
+    AboutScreen {
+        background: $background;
+    }
+    #about-container {
+        padding: 1 4;
+        height: 1fr;
+    }
+    .section-title {
+        text-style: bold;
+        color: $accent;
+        margin-bottom: 1;
+    }
+    #about-text {
+        color: $text;
+        margin-bottom: 2;
+        border: solid $primary-darken-1;
+        padding: 1 2;
+        background: $surface;
+    }
+    #contact-box {
+        border: solid $success-darken-1;
+        padding: 1 2;
+        background: $surface;
+    }
+    .contact-item {
+        color: $success;
+        margin-bottom: 1;
+    }
+    """
+
+    BINDINGS = [
+        Binding("escape,b", "app.pop_screen", "Back"),
+        Binding("q", "app.quit", "Quit"),
+    ]
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with ScrollableContainer(id="about-container"):
+            yield Static(" [bold]About Me[/]\n", markup=True)
+            with Vertical(id="about-text"):
+                yield Label("▸ Bio", classes="section-title")
+                yield Static(PROFILE["bio"])
+            with Vertical(id="contact-box"):
+                yield Label("▸ Contact", classes="section-title")
+                yield Label(f"  ✉  Email   : {PROFILE['email']}", classes="contact-item")
+                yield Label(f"  ⌥  GitHub  : {PROFILE['github']}", classes="contact-item")
+                yield Label(f"  ◎  Location: {PROFILE['location']}", classes="contact-item")
+        yield Footer()
+
+
+# ─── App ─────────────────────────────────────────────────────────────────────
+
+class PortfolioApp(App):
+    """SSH Portfolio — Python + Textual"""
+
+    TITLE = f"{PROFILE['name']} · Portfolio"
+    CSS = """
+    Screen {
+        background: $background;
+    }
+    Header {
+        background: $primary-darken-3;
+        color: $accent;
+    }
+    Footer {
+        background: $primary-darken-3;
+    }
+    """
+
+    SCREENS = {
+        "home": HomeScreen,
+        "projects": ProjectsScreen,
+        "skills": SkillsScreen,
+        "about": AboutScreen,
+    }
+
+    def on_mount(self) -> None:
+        self.push_screen("home")
+
+
+def main():
+    app = PortfolioApp()
+    app.run()
+
+
+if __name__ == "__main__":
+    main()
