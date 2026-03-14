@@ -9,54 +9,53 @@ from textual.screen import Screen
 # ─── Data ────────────────────────────────────────────────────────────────────
 
 PROFILE = {
-    "name": "Your Name",
-    "title": "Software Developer",
+    "name": "Hong Ong",
+    "title": "Software Engineer",
     "location": "Sydney, Australia",
-    "email": "you@example.com",
-    "github": "github.com/yourhandle",
+    "email": "o.xianghong@gmail.com",
+    "github": "https://github.com/XiangHongOng", 
     "bio": (
-        "I build things for the web and the terminal. "
-        "Passionate about open-source, clean code, and great developer experience. "
-        "Currently looking for new opportunities."
+        "Software engineer with experience in full-stack development, "
+        "VR simulation, and automation. "
+        "High Distinction graduate from UTS with a WAM of 87.10. "
+        "Currently working at OnlyFacts building interactive map visualisations, internal admin and database tools."
     ),
 }
 
 PROJECTS = [
     {
+        "name": "VR Lifeguard Simulation",
+        "desc": "Immersive VR training sim in Unity/C# for high school students to practice spotting drowning victims. Led a 7-person Agile team.",
+        "tech": ["Unity", "C#", "XR Interaction Toolkit"],
+    },
+    {
+        "name": "Thrive X Mobile App",
+        "desc": "Cross-platform mobile app for students to showcase soft skills. Integrated Gemini AI for skill assessment and Firebase for real-time sync.",
+        "tech": ["Flutter", "Firebase", "Google Gemini API"],
+    },
+    {
+        "name": "PCB Component Placement Robot",
+        "desc": "Programmed an OMRON TM5 cobot to automate relay and terminal placement, reducing production time by 40% and error rates by 60%.",
+        "tech": ["TM FLOW", "Robotics", "Agile"],
+    },
+    {
         "name": "SSH Portfolio",
         "desc": "This very portfolio — a TUI app served over SSH built with Python + Textual.",
         "tech": ["Python", "Textual", "asyncssh"],
-        "url": "github.com/yourhandle/ssh-portfolio",
-    },
-    {
-        "name": "Project Alpha",
-        "desc": "A REST API service for real-time data processing with WebSocket support.",
-        "tech": ["FastAPI", "Redis", "Docker"],
-        "url": "github.com/yourhandle/project-alpha",
-    },
-    {
-        "name": "Project Beta",
-        "desc": "CLI tool to automate repetitive dev workflows with a plugin system.",
-        "tech": ["Python", "Click", "TOML"],
-        "url": "github.com/yourhandle/project-beta",
     },
 ]
 
 SKILLS = {
-    "Languages": ["Python", "TypeScript", "Go", "SQL"],
-    "Frameworks": ["FastAPI", "Textual", "React", "Next.js"],
-    "Tools": ["Docker", "Git", "Postgres", "Redis"],
-    "Cloud": ["AWS", "Fly.io", "Hetzner", "Cloudflare"],
+    "Languages": ["Python", "Java", "JavaScript", "C#", "C++", "Ruby", "SQL"],
+    "Frameworks": ["Ruby on Rails", "React", "Node.js", "Flutter", "D3.js"],
+    "Databases": ["PostgreSQL", "MySQL", "Firebase"],
+    "Cloud & Tools": ["AWS", "GCP", "Docker", "Git", "CI/CD", "Salesforce"],
+    "Game & XR": ["Unity", "Godot", "XR Interaction Toolkit"],
 }
 
 # ─── ASCII Art ───────────────────────────────────────────────────────────────
-# Replace the lines below with your own ASCII art.
-# Tips:
-#   • Keep width under ~40 chars so it sits neatly beside your bio.
-#   • Escape any backslashes: \ → \\
-#   • Tools: https://asciiart.club  or  ascii-image-converter yourphoto.jpg -b
 
-ASCII_SELF = """\
+ASCII_ART = r"""
        .
       ":"
     ___:____     |"\/"|
@@ -169,7 +168,7 @@ class HomeScreen(Screen):
         yield Header(show_clock=True)
         with Container(id="hero"):
             with Horizontal(id="hero-inner"):
-                yield Static(ASCII_SELF, id="hero-ascii")
+                yield Static(ASCII_ART, id="hero-ascii")
                 with Vertical(id="hero-text"):
                     yield Label(f"{PROFILE['name']}", id="hero-name")
                     yield Label(f"{PROFILE['title']} · {PROFILE['location']}", id="hero-title")
@@ -243,7 +242,7 @@ class ProjectsScreen(Screen):
                     yield Label(p["desc"], classes="project-desc")
                     tech_str = "  ".join(f"[{t}]" for t in p["tech"])
                     yield Static(f"  {tech_str}", classes="project-tech", markup=False)
-                    yield Static(f"  ⌥ {p['url']}", classes="project-url")
+                    # yield Static(f"  ⌥ {p['url']}", classes="project-url")
         yield Footer()
 
 
